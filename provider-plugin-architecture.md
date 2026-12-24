@@ -18,43 +18,19 @@ Shipper uses a plugin architecture for deployment providers. Providers are separ
 interface ShipperPluginInterface
 {
     /**
-     * Register the plugin's commands with the application.
-     */
-    public function registerCommands(Application $app): void;
-
-    /**
-     * Boot the plugin (after all services are registered).
-     */
-    public function boot(): void;
-
-    /**
-     * Get the plugin's service providers.
+     * Map provider names to their implementation classes.
      *
-     * @return array<string, class-string>
+     * @return array<string, class-string<DeploymentProviderInterface>>
      */
     public function providers(): array;
 }
 ```
 
-## Provider Service Provider
-
-Each provider plugin has a `ProviderServiceProvider` that registers the provider:
-
-```php
-interface DeploymentProviderServiceProviderInterface
-{
-    public function register(): void;
-    public function getProviderName(): string;
-    public function createProvider(array $config): DeploymentProviderInterface;
-}
-```
+The original design also proposed command registration, boot hooks and a provider service provider. The released contracts do not include them.
 
 ## Discovery
 
-Providers are discovered via:
-1. `shipper.providers` in `shipper.yml` config
-2. Composer plugins: packages with `shipper-plugin` type in their `extra` field
-3. Manual registration via `$app->registerProvider()`
+The CLI finds installed Composer packages with type `shipper-plugin` and loads the plugin class named in `extra.shipper-plugin`. The provider names returned by `providers()` are the valid keys under `providers` in `shipper.yml`.
 
 ## Packages
 
@@ -65,7 +41,6 @@ Providers are discovered via:
 | `shippercli/provider-forge` | github.com/shippercli/provider-forge | Forge provider implementation |
 | `shippercli/provider-cpanel` | github.com/shippercli/provider-cpanel | cPanel provider implementation |
 | `shippercli/provider-easypanel` | github.com/shippercli/provider-easypanel | EasyPanel provider implementation |
-| `shippercli/provider-cpanel` | github.com/shippercli/provider-cpanel | cPanel provider implementation |
 
 ## Configuration
 
@@ -78,4 +53,4 @@ providers:
     server_id: "105556"
 ```
 
-Each provider package registers itself via its service provider.
+Each provider package registers itself through its plugin class.
