@@ -46,6 +46,7 @@ Forge workers are created with `daemon: true` to run continuously.
 ```yaml
 queues:
   horizon:
+    enabled: true
     connection: redis
     queue: horizon
     max_seconds: 90
@@ -53,6 +54,7 @@ queues:
     processes: 3
     max_tries: 3
   emails:
+    enabled: true
     connection: redis
     queue: emails
     max_seconds: 60

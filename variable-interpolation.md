@@ -51,6 +51,8 @@ trait InterpolatesNames
 }
 ```
 
+**Current behavior:** An unset environment variable no longer becomes an empty string. The configuration loader keeps the `${NAME}` placeholder, and Ploi then stops with an error that names the variable. The missing-variable statements below describe the original design.
+
 ## Functional Requirements
 
 **FR-001 — ${PROJECT_NAME} placeholder is replaced**

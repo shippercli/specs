@@ -55,7 +55,7 @@ Any exception is caught and returns `OperationResult::fail()` with the exception
 ## Configuration Interface
 
 ```yaml
-nginx: |
+nginx_config: |
   server {
     listen 80;
     server_name example.com;
