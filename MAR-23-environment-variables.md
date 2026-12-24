@@ -42,9 +42,10 @@ On `shipper apply`, read existing `.env` from server, merge Shipper variables, w
 
 ```yaml
 environment:
-  APP_ENV: production
-  APP_DEBUG: "false"
-  DB_CONNECTION: mysql
+  variables:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: mysql
 ```
 
 ## Data Contracts

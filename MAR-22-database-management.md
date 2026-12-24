@@ -30,7 +30,7 @@ Shipper manages database lifecycle for Laravel applications deployed via Ploi or
 On `shipper apply`, for each configured database: check if exists on server, create with secure random password (32 hex chars) if not found, link to site.
 
 **FR-002 — Variable Interpolation**
-Database name and user support `${PROJECT_NAME}`, `${PROFILE}`, and arbitrary `${ENV_VAR}` placeholders. Undefined env vars resolve to empty string. Trailing underscores removed, multiple underscores collapsed.
+Database name and user support `${PROJECT_NAME}`, `${PROFILE}`, and arbitrary `${ENV_VAR}` placeholders. The original design resolved undefined env vars to an empty string. The configuration loader now keeps the placeholder, and Ploi reports an error. Trailing underscores removed, multiple underscores collapsed.
 
 **FR-003 — Destroy Cleanup**
 On `shipper destroy`, find and delete databases matching interpolated names.
@@ -81,7 +81,7 @@ private function interpolateDatabaseName(string $name, string $projectName, stri
 
 ## Edge Cases
 
-- **Missing env var:** `${UNDEFINED_VAR}` in name → empty string, then `_` cleaned up
+- **Missing env var:** the loader keeps `${UNDEFINED_VAR}` in the name, and Ploi reports an error
 - **Duplicate creation attempt:** `apply()` checks existing, skips if found, returns `OperationResult::ok()`
 - **Destroy with missing database:** silently continues, no error returned
 - **Empty database list:** `plan()` returns empty array, `apply()` is no-op

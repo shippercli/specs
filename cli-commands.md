@@ -21,7 +21,6 @@ Shipper exposes a declarative deployment workflow through a set of Laravel Zero 
 | `app/Commands/ValidateCommand.php` | `ValidateCommand` | Validates `shipper.yml` configuration for all projects and profiles |
 | `app/Commands/PlanCommand.php` | `PlanCommand` | Produces a human-readable deployment plan (dry-run) |
 | `app/Commands/ApplyCommand.php` | `ApplyCommand` | Validates, shows plan, confirms, then executes a deployment |
-| `app/Commands/DeployCommand.php` | `DeployCommand` | Stub command (no-op, placeholder) |
 | `app/Commands/DestroyCommand.php` | `DestroyCommand` | Plans and executes site destruction with confirmation |
 | `app/Commands/CleanupOrphanedCommand.php` | `CleanupOrphanedCommand` | Removes preview sites whose PRs are closed |
 | `app/Commands/Concerns/FormatsDeploymentPlan.php` | `FormatsDeploymentPlan` | Trait: safely renders plan values in output |
@@ -142,11 +141,7 @@ shipper cleanup-orphaned [--config=<path>] [--dry-run] [--force]
 
 ### `deploy`
 
-```bash
-shipper deploy
-```
-
-**Status:** Stub / no-op. Exists as placeholder. Exit code 0.
+**Status:** Not available. Use `apply`. See the [deploy proposal](./implement-deploy-command.md).
 
 ## Configuration Interface
 
@@ -155,21 +150,26 @@ shipper deploy
 providers:
   ploi:
     api_key: "${PLOI_API_KEY}"
+    server_id: "12345"
 
 projects:
   api:
     provider: ploi
+    path: ./examples/api
+    repository:
+      provider: github
+      name: test/repo
+    web_directory: /public
+    project_root: /
+    deploy_script: |
+      cd /home/ploi/{site}
+      git pull origin {branch}
+    ssl:
+      enabled: true
     profiles:
       production:
-        server_id: "12345"
         domain: api.example.com
         branch: main
-        path: ./examples/api
-        repository: github:test/repo
-        web_directory: /public
-        project_root: /
-        deploy_script: deploy.sh
-        ssl: true
 ```
 
 ## Data Contracts
@@ -234,11 +234,9 @@ private function getPlanValue(array $plan, string $key, string $default = 'unkno
 - [ ] `shipper destroy` mirrors the apply flow for destruction
 - [ ] `shipper cleanup-orphaned --dry-run` lists orphaned sites without deleting them
 - [ ] `shipper cleanup-orphaned` requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY` env vars
-- [ ] `shipper deploy` is a no-op stub that exits 0
 
 ## Open Questions / Potential Concerns
 
-- **DeployCommand is a stub:** It outputs "Starting deployment..." and "Deployment completed successfully!" with no actual deployment logic. This appears to be a placeholder awaiting implementation.
 - **No atomic rollback** on deployment failure — if apply partially completes and then fails, there is no automatic cleanup of what was created.
 - **CleanupOrphanedCommand** depends on a `CleanupOrphanedSitesFlow` that was referenced but the full source file was not provided in this review scope. Verify that flow handles GitHub API pagination for large PR counts.
 - **Confirmation prompt behavior** is consistent across `apply` and `destroy`, but there is no `--yes` short alias; only `--force`. This is fine but worth confirming against user expectations.

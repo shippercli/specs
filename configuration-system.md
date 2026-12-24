@@ -70,7 +70,7 @@ Each entry under `redirects` MUST be skipped if `from` or `to` is empty or missi
 Each entry under `network_rules` MUST be skipped if `port` is not a positive integer. Default `type` is `'tcp'`, default `rule_type` is `'allow'`. `from_ip` is optional and nullable.
 
 **FR-012 — SSL parsing**
-The `ssl` block is optional. If absent, `SslConfig` defaults to `enabled=false`, `type='letsencrypt'`. Boolean values for `enabled` that are not actual PHP booleans are coerced to `false`.
+The `ssl` block is optional. If absent, `SslConfig` defaults to `enabled=false`, `type='letsencrypt'`. A value for `enabled` that is not a YAML boolean stops loading with an error.
 
 **FR-013 — Environment variable config**
 The `environment` block at project level and at profile level MUST be parsed into an `EnvironmentConfig`. Keys MUST be strings; values MAY be string, int, float, or bool — all are cast to `string`. Non-conforming entries are silently dropped.
@@ -114,7 +114,8 @@ projects:
       cd /home/ploi/{site}
       git pull origin {branch}
     environment:
-      APP_NAME: "My App"
+      variables:
+        APP_NAME: "My App"
     databases:
       main:
         name: "app_${PROJECT_NAME}_${PROFILE}"
@@ -122,6 +123,7 @@ projects:
         type: mysql
     queues:
       default:
+        enabled: true
         connection: database
         queue: default
         max_seconds: 60
@@ -158,12 +160,14 @@ projects:
         aliases:
           - www.api.example.com
         environment:
-          APP_ENV: production
+          variables:
+            APP_ENV: production
       preview:
         branch: "${GITHUB_HEAD_REF}"
         domain: "api-preview-${GITHUB_PR_NUMBER}.example.com"
         environment:
-          APP_ENV: staging
+          variables:
+            APP_ENV: staging
 ```
 
 ## Data Contracts
@@ -307,9 +311,9 @@ final class SslConfig
 
 - **Missing config file:** `ConfigLoader` throws `\RuntimeException` immediately, no partial state.
 - **Non-string project/profile keys:** Silently skipped — the YAML map key must be a string.
-- **Unresolvable env var in YAML (ConfigLoader path):** The `${VAR}` token is left as-is in the string (not replaced with empty string). This is different from the `InterpolatesNames` trait used during deployment, which replaces unresolved vars with `''`.
+- **Unresolvable env var in YAML (ConfigLoader path):** The `${VAR}` token is left as-is in the string (not replaced with empty string). Ploi then reports an error for an unresolved database name or user.
 - **Non-array `providers` block:** Treated as empty array, no error raised.
-- **Invalid `enabled` type for SSL:** Non-boolean values coerce to `false`.
+- **Invalid `enabled` type for SSL:** Loading stops with `ssl.enabled must be a boolean`.
 - **Cron/daemon with empty command:** Entry silently dropped from the parsed map.
 - **Network rule with port 0 or negative:** Entry silently dropped (only `$rulePort > 0` passes).
 - **Environment values that are booleans:** Cast to `string` — PHP's `(string) true` is `'1'` and `(string) false` is `''`. This may produce unexpected `.env` values.

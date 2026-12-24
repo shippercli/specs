@@ -81,21 +81,24 @@ If a rule creation throws an exception, `apply()` returns `OperationResult::fail
 ## Configuration Interface
 
 ```yaml
-networkRules:
-  Allow HTTP:
+network_rules:
+  allow-http:
+    name: Allow HTTP
     port: 80
     type: tcp
-    ruleType: allow
-  Allow Redis:
+    rule_type: allow
+  allow-redis:
+    name: Allow Redis
     port: 6379
     type: tcp
-    ruleType: allow
-    fromIp: "10.0.0.0/8"
-  Block SSH:
+    rule_type: allow
+    from_ip: "10.0.0.0/8"
+  block-ssh:
+    name: Block SSH
     port: 22
     type: tcp
-    ruleType: deny
-    fromIp: "0.0.0.0/0"
+    rule_type: deny
+    from_ip: "0.0.0.0/0"
 ```
 
 ## Data Contracts
