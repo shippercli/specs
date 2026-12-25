@@ -38,6 +38,9 @@ On `shipper destroy`, find and delete databases matching interpolated names.
 **FR-004 — Idempotent Apply**
 Apply is idempotent: if database already exists, it is left unchanged and operation succeeds.
 
+**FR-005 — Undeclared Databases**
+When a database that Shipper created for the exact project and profile is no longer declared (removed or renamed), every provider keeps it by default and lists it in `plan()`. With the provider option `reconcile_databases: true`, `apply()` deletes it and `plan()` lists the deletion. Adopted and unmarked databases are never deleted this way.
+
 ## Configuration Interface
 
 ```yaml
