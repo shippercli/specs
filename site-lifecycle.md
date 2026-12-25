@@ -60,7 +60,7 @@ When `shipper apply` runs for an existing site (domain found), Shipper updates c
 Sites are identified by domain name, not by ID. The `GetAllSitesAction` returns `array<int, array{site_id: int, domain: string}>` by querying `ServerSiteListInterface`.
 
 **FR-004 — Site Destruction**
-When `shipper destroy` runs, all linked databases are deleted, database users are removed, and the site itself is destroyed via `SiteManagerInterface::destroy()`.
+When `shipper destroy` runs, declared databases that Shipper created are deleted (see MAR-22 FR-003), their users are removed, and the site itself is destroyed via `SiteManagerInterface::destroy()`.
 
 **FR-005 — Deployment Planning**
 `CreateDeploymentPlanAction` delegates to the provider's `plan()` method, returning `array<string, mixed>` with server_id, site_id, and other deployment metadata.
@@ -144,7 +144,7 @@ interface RepositoryManagerInterface {
 
 - [ ] `shipper plan` returns structured plan with server_id, site_id, domain, branch
 - [ ] `shipper apply` creates site if domain not found, updates if found
-- [ ] `shipper destroy` removes site and all linked databases
+- [ ] `shipper destroy` removes site and the declared databases that Shipper created
 - [ ] `GetAllSitesAction` returns sites as `array<int, array{site_id: int, domain: string}>`
 - [ ] `DeleteSiteAction` requires numeric server ID, throws on invalid
 - [ ] Both flows (`ApplyDeploymentFlow`, `DestroyDeploymentFlow`) support injectable provider resolver for testing

@@ -219,6 +219,7 @@ private function getPlanValue(array $plan, string $key, string $default = 'unkno
 - **Missing config file:** `ValidateCommand` returns exit 1. Other commands throw `RuntimeException`.
 - **Missing `GITHUB_TOKEN` or `GITHUB_REPOSITORY` env vars:** `CleanupOrphanedCommand` returns exit 1 with descriptive error.
 - **Confirmation declined:** `apply` and `destroy` output warning and return exit 0 (user cancelled is not an error).
+- **Confirmation not possible:** without a terminal and without `--force`, `apply`, `destroy`, `rollback` and `cleanup-orphaned` change nothing and return exit 1.
 - **Provider validation errors:** Displayed as `Configuration validation failed:` with itemized error list, exit 1.
 - **`--force` bypasses confirmation** but still requires a valid plan to proceed.
 
