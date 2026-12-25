@@ -33,7 +33,7 @@ On `shipper apply`, for each configured database: check if exists on server, cre
 Database name and user support `${PROJECT_NAME}`, `${PROFILE}`, and arbitrary `${ENV_VAR}` placeholders. Undefined env vars resolve to empty string. Trailing underscores removed, multiple underscores collapsed.
 
 **FR-003 — Destroy Cleanup**
-On `shipper destroy`, find and delete databases matching interpolated names.
+On `shipper destroy`, every provider deletes the declared databases that Shipper created for the exact project and profile. Undeclared ones are deleted only with `reconcile_databases: true` (FR-005). Adopted and unmarked databases are kept; a provider that cannot remove the site without affecting them refuses to destroy it.
 
 **FR-004 — Idempotent Apply**
 Apply is idempotent: if database already exists, it is left unchanged and operation succeeds.
@@ -97,7 +97,7 @@ private function interpolateDatabaseName(string $name, string $projectName, stri
 - [ ] Trailing underscores stripped, multiple underscores collapsed after interpolation
 - [ ] `apply()` creates database only if it does not already exist
 - [ ] `apply()` generates and stores 32-character hex password
-- [ ] `destroy()` removes all matching databases
+- [ ] `destroy()` removes declared databases that Shipper created and keeps adopted and unmarked ones
 - [ ] `plan()` returns human-readable action descriptions
 
 ## Open Questions / Potential Concerns
